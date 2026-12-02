@@ -1,8 +1,25 @@
 {
   "name": "brigadev",
+  "version": "0.1.0",
+  "description": "OpenCode plugin: grill an idea on a browser page, then spec, ticket, build and review it automatically. Built on Matt Pocock's skills and grill-with-ui.",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
+  "exports": { ".": "./plugin/index.ts" },
+  "files": [
+    "plugin",
+    "skills",
+    "agents",
+    "commands",
+    "vendor",
+    ".agents/skills",
+    "profiles.json",
+    "THIRD-PARTY-LICENSES.md",
+    "README.md"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "^2.4.3"
+  },
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\""
   }

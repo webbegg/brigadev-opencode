@@ -47,11 +47,13 @@ reviews once at the end**; that split is what every route below is choosing betw
 
 ## Cost and speed
 
-Each kind of work runs as its own agent, and a model profile picks their models:
-`node <brigadev>/scripts/profile.mjs use <profile>`, then `show` to confirm.
+Each kind of work runs as its own agent, and a model profile picks their models. Set it in the
+brigadev plugin's entry in `~/.config/opencode/opencode.jsonc`, as
+`{ "package": "<brigadev>", "options": { "profile": "<profile>" } }`; a `models` option overrides one
+role (`{ "implement": "provider/model" }`). OpenCode reloads it on save.
 
 - `balanced` (default): Opus plans and reviews, Sonnet implements, Haiku explores and copies.
 - `max`: Opus everywhere, for a build where mistakes are expensive.
 - `cheap`: Sonnet plans, reviews and implements, Haiku for light work.
 
-The profile applies to every project at once, since the agents are installed globally.
+A profile in the global config applies to every project.

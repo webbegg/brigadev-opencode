@@ -76,7 +76,7 @@ describe("agents", () => {
     test(`${n} is described, has no model of its own, and keeps the base coding prompt`, () => {
       assert.ok(["subagent", "primary"].includes(fields?.mode), `mode ${fields?.mode}`);
       assert.ok(fields?.description);
-      assert.ok(!("model" in fields), "models come from profiles.json via scripts/profile.mjs, not the template");
+      assert.ok(!("model" in fields), "models come from profiles.json through the plugin, not the template");
       assert.equal(body.trim(), "", "a non-empty body replaces OpenCode's base prompt");
     });
 

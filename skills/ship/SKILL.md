@@ -17,7 +17,7 @@ so `resume` lands in the right place. When `$STATE` refuses a change, the run is
 fix the cause rather than working around the state.
 
 **Who does what.** Each kind of work has its own agent, and the installed model profile sets
-each agent's model (`scripts/profile.mjs` in brigadev). You are the plan role: grill, spec,
+each agent's model (the brigadev plugin's `profile` option). You are the plan role: grill, spec,
 orchestration. Delegate the rest by agent: `ship-implementer` builds and fixes,
 `ship-reviewer` reviews, and `brigadev-light` explores and does the mechanical work.
 
