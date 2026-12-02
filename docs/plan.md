@@ -65,9 +65,11 @@ brigadev/
 0. **Done.** Set up, sandbox project, and three experiments, all passing (see
    [spikes.md](spikes.md)): a background `wait` wakes an idle session, hidden step skills load
    by ID even from inside another skill, and symlinked skill folders are discovered.
-1. **`grill-ui-docs`**: grill-with-ui + domain-modeling. OpenCode listener (re-armed background
-   `wait`, long timeout), glossary updated as
-   each term settles, durable decisions exported as ADRs by `scripts/export-adrs.mjs`.
+1. **Done.** **`grill-ui-docs`**: grill-with-ui + domain-modeling. OpenCode listener (re-armed
+   background `wait`, long timeout), glossary updated as each term settles, durable decisions
+   exported as ADRs by `skills/grill-ui-docs/scripts/export-adrs.mjs`. Skills are exposed to every
+   project through the global OpenCode config. Smoke run in the sandbox: 14/14
+   (`scripts/smoke/grill-ui-docs.mjs`).
 2. **Final grill round**: seams and ticket breakdown as page questions, recorded in the design
    doc under "Build plan".
 3. **`/ship` orchestrator**: calls the skill tool with Matt's hidden step skills by ID (proven
