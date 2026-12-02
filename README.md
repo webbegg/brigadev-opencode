@@ -38,43 +38,49 @@ also cannot ask questions or launch subagents, and `ship-reviewer` cannot edit f
 ## Layout
 
 - `.agents/skills/`: Matt's skills, installed by `npx skills` and pinned in `skills-lock.json`. Never edited.
-- `vendor/grill-with-ui/`: pinned git submodule. Never edited.
-- `skills/`: brigadev's own skills, plus a symlink to grill-with-ui.
+- `vendor/grill-with-ui/`: grill-with-ui's run-time files at a pinned commit (`VERSION`). Never edited.
+- `skills/`: brigadev's own skills.
 - `agents/`, `commands/`, `profiles.json`: OpenCode agents (model-free templates), commands, and model profiles.
-- `scripts/`: `profile.mjs`, the smoke runs in `smoke/`, and the Phase 0 probes in `spikes/`.
+- `plugin/`: the OpenCode plugin (`index.ts`) and the logic it runs (`load.mjs`).
+- `scripts/`: `profile.mjs list`, `update-grill-with-ui.sh`, the smoke runs in `smoke/`, and the Phase 0 probes in `spikes/`.
 - `test/`: `npm test`.
 - `docs/`: the plan and spike results.
 
 ## Install
 
-Clone with the submodule, then point OpenCode's global config at the two skill folders:
+brigadev is an OpenCode plugin. On any computer with OpenCode V2, git and Node 20 or newer:
 
 ```sh
-git clone --recurse-submodules <brigadev repo> ~/projects/_proto/brigadev
+opencode plugin add github:webbegg/brigadev-opencode#main
 ```
+
+That clones it, adds it to `~/.config/opencode/opencode.jsonc` and registers everything: the
+skills (brigadev's, grill-with-ui and Matt Pocock's), the four agents and `/ship` and `/grill`.
+Following `#main` means OpenCode checks for updates at startup and every 24 hours; pin a tag
+(`#v0.1.0`) or a commit to stay put. `opencode plugin update` updates on demand.
+
+To pick a profile, turn the entry into the object form:
 
 ```jsonc
 // ~/.config/opencode/opencode.jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "skills": [
-    "~/projects/_proto/brigadev/.agents/skills",
-    "~/projects/_proto/brigadev/skills"
+  "plugins": [
+    { "package": "github:webbegg/brigadev-opencode#main", "options": { "profile": "balanced" } }
   ]
 }
 ```
 
-Then link the commands and install the agents with a model profile:
+The profiles name this setup's `claude-agent/opus`, `sonnet` and `haiku` models. On a computer
+whose providers differ (check `opencode models`), override each role with `models`, for example
+`"options": { "profile": "balanced", "models": { "plan": "anthropic/claude-opus-5-5", "review": "anthropic/claude-opus-5-5", "implement": "anthropic/claude-sonnet-5-5", "light": "anthropic/claude-haiku-5-5" } }`.
 
-```sh
-mkdir -p ~/.config/opencode/commands
-ln -sfn ~/projects/_proto/brigadev/commands/ship.md ~/.config/opencode/commands/
-ln -sfn ~/projects/_proto/brigadev/commands/grill.md ~/.config/opencode/commands/
-node ~/projects/_proto/brigadev/scripts/profile.mjs use balanced
-```
+A skill a project already defines (for example Matt's skills installed with `npx skills` into
+`.agents/skills`) wins over the plugin's copy.
 
-Every project then sees Matt's skills, grill-with-ui, brigadev's skills, the agents, `/grill`
-and `/ship`. Node 20 or newer is required by grill-with-ui.
+**Developing brigadev itself**: point the entry at the working copy instead
+(`"package": "~/projects/_proto/brigadev"`, a local directory), so edits load without a commit
+and an update.
 
 ## Model profiles
 
@@ -87,16 +93,15 @@ Each kind of work runs as its own agent, and a profile picks each agent's model
 | `max` | opus | opus | opus | opus |
 | `cheap` | sonnet | sonnet | sonnet | haiku |
 
-`node scripts/profile.mjs use <profile>` switches (it checks the models exist first), `show`
-prints what is installed, `list` prints every profile. The templates in `agents/` carry no
-model; `use` writes copies with the model set into `~/.config/opencode/agents/`, so re-run it
-after editing an agent template. `/grill` and `/ship` run their session as `brigadev-planner`,
-and that agent stays selected in the session afterwards.
+Choose one with the plugin's `profile` option, and override single roles with `models`;
+OpenCode reloads the plugin when the config is saved. `node scripts/profile.mjs list` prints the
+profiles. `/grill` and `/ship` run their session as `brigadev-planner`, and that agent stays
+selected in the session afterwards.
 
 ## Testing
 
 - `npm test`: fast, no model calls. Covers the scripts (`export-adrs`, `check-build-plan`,
-  `ship-state`, `profile`), the grill-with-ui listener contract, and static checks that every
+  `ship-state`, `profile`, the plugin's `load`), the grill-with-ui listener contract, and static checks that every
   skill, agent, command, script path and grill-with-ui flag a brigadev file names still exists.
 - `node scripts/smoke/grill-ui-docs.mjs --project <repo> [--build-plan]` and
   `node scripts/smoke/ship.mjs --project <repo> --doc <design doc>`: real OpenCode sessions
@@ -105,5 +110,6 @@ and that agent stays selected in the session afterwards.
 ## Updating upstreams
 
 - Matt's skills: `npx skills update`, then `npm test` (the skill-reference test catches renames).
-- grill-with-ui: `git -C vendor/grill-with-ui fetch && git -C vendor/grill-with-ui checkout <commit>`,
-  run its tests, then commit the new pin.
+- grill-with-ui: `scripts/update-grill-with-ui.sh <commit-or-tag>` (runs upstream's server tests
+  first), then `npm test` and commit.
+- Either way, commit and push: installs following `#main` pick it up within a day.
