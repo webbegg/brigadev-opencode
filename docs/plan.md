@@ -122,8 +122,10 @@ brigadev/
    `opencode plugin add git+file://<repo>#main` on this machine (old global setup removed):
    53 skills, 4 agents with models and denies, both commands; `/ship resume` ran as
    `brigadev-planner` on Opus from the installed copy; a grill smoke run through the plugin
-   passed 14/14 using the installed `vendor/grill-with-ui/server.mjs`. Not yet pushed to
-   `github:webbegg/brigadev-opencode` (needs write access; the repo is public).
+   passed 14/14 using the installed `vendor/grill-with-ui/server.mjs`. Published at
+   `github:webbegg/brigadev-opencode` (public); installing with
+   `opencode plugin add github:webbegg/brigadev-opencode#main` registered the same 53 skills,
+   4 agents and 2 commands.
 7. Later: scheduled or event-triggered runs with OpenCode automations (software-factory direction).
 
 ## Planned tests
