@@ -108,7 +108,9 @@ brigadev/
    `cheap` (Sonnet plans and reviews, Haiku implements light tickets). Open questions: whether
    the main grill session should switch model itself (only a command or agent can pin one), and
    which provider IDs to use (this machine lists `claude-agent/opus`, `sonnet`, `haiku` aliases).
-5. **`ask-brigadev` router and README.**
+5. **Done.** **`ask-brigadev` router and README**: the router is tested to name only real
+   commands and skills and to mention every brigadev command, skill and profile. The README
+   has a quick start, the commands, testing and the profiles.
 6. Later: scheduled or event-triggered runs with OpenCode automations (software-factory direction).
 
 ## Planned tests
