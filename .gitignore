@@ -1,0 +1,8 @@
+# Upstream clones kept for reading only; the pinned copies live in .agents/skills and vendor/
+_references/
+
+# Throwaway project for trying the workflow (its own git repo)
+sandbox/
+
+node_modules/
+.DS_Store
