@@ -78,8 +78,28 @@ brigadev/
    in spike B); phase file `.scratch/<slug>/ship.json` for `/ship resume`; tests and
    typechecks must pass; `code-review` runs top-level (OpenCode allows one subagent level); at
    most 2 fix attempts per ticket, then `ready-for-human`; `git push` and force operations denied.
-4. **`ask-brigadev` router and README.**
-5. Later: scheduled or event-triggered runs with OpenCode automations (software-factory direction).
+4. **Model profiles.** Choose which model does which kind of work with a named profile, set in a
+   brigadev config instead of in each skill. Example, `balanced`:
+
+   | Role | Work | Model |
+   | --- | --- | --- |
+   | plan | grill, spec, tickets, build plan | Opus 5.5 |
+   | review | code-review's Standards and Spec reviewers, ship's final checks | Opus 5.5 |
+   | implement | ship-implementer (tdd per ticket, fix passes) | Sonnet 5.5 |
+   | light | exploring the codebase, organising (ship-state bookkeeping, issue status, worktree cleanup), Visualize drafts | Haiku 5.5 |
+
+   OpenCode facts that shape it: skills cannot set a model; agents (`model` in frontmatter or
+   `agents.<id>.model`) and commands can, and a subagent without one inherits the parent
+   session's model. So each role becomes an agent (`ship-implementer` exists; add reviewer,
+   explorer and planner agents), and the skills launch work through those agents. A profile
+   then sets those agents' models; a small command switches profiles (for example
+   `node scripts/profile.mjs use balanced`, which writes the agents' `model` fields or the
+   matching `agents` entries in config). Other profiles to define: `max` (Opus everywhere) and
+   `cheap` (Sonnet plans and reviews, Haiku implements light tickets). Open questions: whether
+   the main grill session should switch model itself (only a command or agent can pin one), and
+   which provider IDs to use (this machine lists `claude-agent/opus`, `sonnet`, `haiku` aliases).
+5. **`ask-brigadev` router and README.**
+6. Later: scheduled or event-triggered runs with OpenCode automations (software-factory direction).
 
 ## Planned tests
 
