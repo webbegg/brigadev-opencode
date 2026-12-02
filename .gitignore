@@ -6,3 +6,6 @@ sandbox/
 
 node_modules/
 .DS_Store
+
+# Worktrees ship creates next to the sandbox
+sandbox.worktrees/

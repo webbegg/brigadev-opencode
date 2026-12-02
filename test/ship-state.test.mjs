@@ -235,6 +235,15 @@ describe("CLI", () => {
     assert.equal(ok(run(root, "advance", "--slug", "priorities", "--to", "review")).phase, "review");
   });
 
+  test("init can record the base and integration branch, and the build then needs neither again", () => {
+    const root = project();
+    const s = ok(run(root, "init", "--slug", "priorities", "--topic", "t", "--doc", "docs/priorities-design.md", "--base", "main", "--branch", "ship/priorities"));
+    assert.deepEqual([s.base, s.branch], ["main", "ship/priorities"]);
+    ok(run(root, "advance", "--slug", "priorities", "--to", "tickets"));
+    ok(run(root, "import-tickets", "--slug", "priorities"));
+    assert.equal(ok(run(root, "advance", "--slug", "priorities", "--to", "build")).phase, "build");
+  });
+
   test("init without --doc starts at the grill, and init twice is refused", () => {
     const root = project();
     assert.equal(ok(run(root, "init", "--slug", "priorities", "--topic", "t")).phase, "grill");

@@ -11,6 +11,9 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const OWN = path.join(ROOT, "skills");
 const MATT = path.join(ROOT, ".agents/skills");
 const GRILL_SERVER = path.join(ROOT, "vendor/grill-with-ui/server.mjs");
+const AGENTS = path.join(ROOT, "agents");
+const COMMANDS = path.join(ROOT, "commands");
+const BUILT_IN_AGENTS = new Set(["general", "explore", "build", "plan"]);
 
 // brigadev's own skills: real folders under skills/, not the symlinked vendor skill.
 const ownSkills = fs.readdirSync(OWN, { withFileTypes: true })
@@ -54,6 +57,42 @@ test("BUILD-PLAN.md's example plan passes check-build-plan, so the documented fo
   assert.ok(r.tickets.length > 1 && r.tickets.some((t) => t.blockedBy.length > 1), "the example should show multiple blockers");
 });
 
+describe("agents", () => {
+  const files = fs.readdirSync(AGENTS).filter((n) => n.endsWith(".md"));
+
+  for (const n of files) {
+    const text = fs.readFileSync(path.join(AGENTS, n), "utf8");
+    const { fields, body } = frontmatter(path.join(AGENTS, n));
+    // Each permission rule is three lines: action, resource, effect.
+    const rules = [...text.matchAll(/- action: (\S+)\n\s+resource: "([^"]*)"\n\s+effect: (\S+)/g)].map((m) => ({ action: m[1], resource: m[2], effect: m[3] }));
+    const denies = (action, resource) => rules.some((r) => r.action === action && r.resource === resource && r.effect === "deny");
+
+    test(`${n} is a described subagent that keeps the base coding prompt`, () => {
+      assert.equal(fields?.mode, "subagent");
+      assert.ok(fields?.description);
+      assert.equal(body.trim(), "", "a non-empty body replaces OpenCode's base prompt");
+    });
+
+    test(`${n} cannot ask questions, launch subagents, push or destroy work`, () => {
+      assert.ok(denies("question", "*"), "question must be denied: an unattended run cannot wait for answers");
+      assert.ok(denies("subagent", "*"));
+      for (const r of ["git push*", "git reset --hard*", "git clean*"]) assert.ok(denies("shell", r), `shell ${r} must be denied`);
+      assert.ok(!rules.some((r) => r.effect === "allow"), "allow rules here would re-open what the denies close");
+    });
+  }
+});
+
+test("every command loads a skill brigadev provides", () => {
+  for (const n of fs.readdirSync(COMMANDS).filter((f) => f.endsWith(".md"))) {
+    const { fields, body } = frontmatter(path.join(COMMANDS, n));
+    assert.ok(fields?.description, `${n} has no description`);
+    const ids = [...body.matchAll(/skill tool with id "([a-z0-9-]+)"/g)].map((m) => m[1]);
+    assert.ok(ids.length, `${n} loads no skill`);
+    for (const id of ids) assert.ok(installed.has(id), `${n} loads "${id}", which is not installed`);
+    assert.match(body, /\$ARGUMENTS/, `${n} drops the user's arguments`);
+  }
+});
+
 for (const name of ownSkills) {
   describe(`skill ${name}`, () => {
     const dir = path.join(OWN, name);
@@ -83,13 +122,19 @@ for (const name of ownSkills) {
       for (const id of named) assert.ok(installed.has(id), `names skill "${id}", which is not installed`);
     });
 
+    test("every subagent it launches is a built-in or defined in agents/", () => {
+      const named = new Set([...body.matchAll(/`([a-z0-9-]+)` subagent|fresh\s+`([a-z0-9-]+)`|the `([a-z0-9-]+)` agent/g)].map((m) => m[1] ?? m[2] ?? m[3]));
+      for (const a of named) assert.ok(BUILT_IN_AGENTS.has(a) || fs.existsSync(path.join(AGENTS, `${a}.md`)), `launches agent "${a}", which is not defined`);
+    });
+
     test("every $SKILL/ path it names exists", () => {
       for (const m of body.matchAll(/\$SKILL\/([\w./-]+)/g)) {
         assert.ok(fs.existsSync(path.join(dir, m[1])), `$SKILL/${m[1]} does not exist`);
       }
     });
 
-    test("every grill-with-ui subcommand and flag it uses still exists upstream", () => {
+    test("every grill-with-ui subcommand and flag it uses still exists upstream", (t) => {
+      if (!body.includes("$GRILL")) return t.skip("does not use grill-with-ui");
       const server = fs.readFileSync(GRILL_SERVER, "utf8");
       // server.mjs dispatches through `const cmds = { new: cmdNew, ... }` and reads flags as `o.<name>`.
       const cmdMap = /const cmds = \{([^}]*)\}/.exec(server);

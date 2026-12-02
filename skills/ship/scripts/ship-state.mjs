@@ -4,7 +4,7 @@
 // a time, the grill only ends with a valid Build plan, tickets start only when their blockers
 // are done, and a ticket that fails maxAttempts times goes to a human.
 //
-//   node ship-state.mjs init           --slug S --topic T [--doc D]   (with --doc: start at spec)
+//   node ship-state.mjs init           --slug S --topic T [--doc D] [--base B] [--branch BR]   (with --doc: start at spec)
 //   node ship-state.mjs advance        --slug S --to PHASE [--doc D] [--base B] [--branch BR]
 //   node ship-state.mjs import-tickets --slug S
 //   node ship-state.mjs ticket         --slug S --n N --status in-progress|done|failed [--note TEXT]
@@ -29,14 +29,14 @@ function validPlan(planText) {
   return r;
 }
 
-export function createState({ slug, topic, doc, phase = "grill", planText }) {
+export function createState({ slug, topic, doc, phase = "grill", planText, base, branch }) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug ?? "")) throw new Error(`slug must be lowercase kebab-case, got "${slug}"`);
   if (!["grill", "spec"].includes(phase)) throw new Error(`a run can only start at grill or spec, not ${phase}`);
   if (phase === "spec") {
     if (!doc) throw new Error("starting at spec needs the design doc");
     validPlan(planText);
   }
-  return { slug, topic, phase, doc: doc ?? null, base: null, branch: null, maxAttempts: 2, tickets: [], history: [{ phase, at: now() }] };
+  return { slug, topic, phase, doc: doc ?? null, base: base ?? null, branch: branch ?? null, maxAttempts: 2, tickets: [], history: [{ phase, at: now() }] };
 }
 
 export function frontier(s) {
@@ -176,7 +176,8 @@ function main() {
       const slug = need("slug");
       if (fs.existsSync(file(slug))) throw new Error(`a ship run for ${slug} already exists; use show or resume it`);
       const doc = o.doc && o.doc !== true ? o.doc : undefined;
-      const s = createState({ slug, topic: need("topic"), doc, phase: doc ? "spec" : "grill", planText: doc ? readDoc(doc) : undefined });
+      const opt = (k) => (o[k] && o[k] !== true ? o[k] : undefined);
+      const s = createState({ slug, topic: need("topic"), doc, phase: doc ? "spec" : "grill", planText: doc ? readDoc(doc) : undefined, base: opt("base"), branch: opt("branch") });
       save(s);
       return print(s);
     }

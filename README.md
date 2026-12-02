@@ -20,6 +20,13 @@ Only you can start these (type `@<id>` in OpenCode):
 - **[grill-ui-docs](skills/grill-ui-docs/SKILL.md)**: grill an idea on the grill-with-ui browser
   page while `GLOSSARY.md` grows as terms settle and durable decisions become ADRs at Finish.
   `@grill-ui-docs <topic>` or `@grill-ui-docs resume`.
+- **[ship](skills/ship/SKILL.md)**: the whole flow. Grill on the page (ending with an approved
+  build plan), then spec, tickets, a parallel test-first build and code review on a
+  `ship/<slug>` branch, with no questions, ending in a brief. `/ship <idea>`,
+  `/ship --from <design doc>` or `/ship resume`.
+
+`agents/ship-implementer.md` is the subagent ship builds each ticket with: no questions, no
+subagents, no `git push`, `reset --hard` or `clean`.
 
 ## Install
 
@@ -40,8 +47,16 @@ git clone --recurse-submodules <brigadev repo> ~/projects/_proto/brigadev
 }
 ```
 
-Every project then sees Matt's skills, grill-with-ui and brigadev's skills. Node 20 or newer is
-required by grill-with-ui.
+Then link the agent and the command into OpenCode's global folders:
+
+```sh
+mkdir -p ~/.config/opencode/agents ~/.config/opencode/commands
+ln -sfn ~/projects/_proto/brigadev/agents/ship-implementer.md ~/.config/opencode/agents/
+ln -sfn ~/projects/_proto/brigadev/commands/ship.md ~/.config/opencode/commands/
+```
+
+Every project then sees Matt's skills, grill-with-ui, brigadev's skills, the agent and `/ship`.
+Node 20 or newer is required by grill-with-ui.
 
 ## Updating upstreams
 
