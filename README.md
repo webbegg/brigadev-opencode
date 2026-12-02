@@ -13,6 +13,14 @@ code. See [docs/plan.md](docs/plan.md).
 - `scripts/`, `test/`: tooling and tests (`npm test`).
 - `docs/`: the plan and spike results.
 
+## Skills
+
+Only you can start these (type `@<id>` in OpenCode):
+
+- **[grill-ui-docs](skills/grill-ui-docs/SKILL.md)**: grill an idea on the grill-with-ui browser
+  page while `GLOSSARY.md` grows as terms settle and durable decisions become ADRs at Finish.
+  `@grill-ui-docs <topic>` or `@grill-ui-docs resume`.
+
 ## Install
 
 Clone with the submodule, then point OpenCode's global config at the two skill folders:
