@@ -11,11 +11,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { parseBuildPlan } from "../../skills/grill-ui-docs/scripts/check-build-plan.mjs";
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
 const project = path.resolve(args.project ?? ".");
 const [providerID, modelId] = (args.model ?? "claude-agent/sonnet").split("/");
 const topic = args.topic ?? "Add due dates to todos";
+const buildPlan = "build-plan" in args;
 const grillHome = process.env.GRILL_HOME ?? path.join(os.homedir(), ".grill-with-ui");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,7 +70,7 @@ console.log(`opencode session ${sid}, model ${providerID}/${modelId}, project ${
 let session;
 try {
   api("post", `/api/session/${sid}/prompt`, {
-    text: `${topic}\n\nThis is an automated smoke test of the skill: start serve without --open, and expect every answer to arrive as a page send.`,
+    text: `${topic}\n\n${buildPlan ? "Build plan: required.\n\n" : ""}This is an automated smoke test of the skill: start serve without --open, and expect every answer to arrive as a page send.`,
     skills: [{ id: "grill-ui-docs" }],
   });
 
@@ -84,17 +86,33 @@ try {
   check("server running", alive(readJson(path.join(session, "server.json")).pid));
   check("a background waiter is armed", alive(round1.l.pid), `pid ${round1.l.pid}`);
 
-  const seq1 = await send(session, acceptAll(round1.s));
-  const after1 = await until("send 1 handled and the waiter re-armed", () => {
+  // Send, then wait until the agent has acknowledged it and armed a fresh waiter.
+  const handled = (seq, prev, label) => until(label, () => {
     const s = readJson(statePath);
     const l = readJson(path.join(session, "listener.json"));
-    return s?.agent?.handled >= seq1 && s.agent.status === "waiting" && l && l.pid !== round1.l.pid && alive(l.pid) ? { s, l } : null;
+    return s?.agent?.handled >= seq && s.agent.status === "waiting" && l && l.pid !== prev.pid && alive(l.pid) ? { s, l } : null;
   }, 10 * 60_000);
+
+  const seq1 = await send(session, acceptAll(round1.s));
+  const after1 = await handled(seq1, round1.l, "send 1 handled and the waiter re-armed");
   check("send 1 acknowledged in agent.handled", after1.s.agent.handled >= seq1);
   check("round 1 answers recorded", round1.s.questions.every((q) => after1.s.questions.find((x) => x.id === q.id)?.status === "answered"));
   check("the waiter was re-armed with a new process", after1.l.pid !== round1.l.pid, `pid ${after1.l.pid}`);
 
-  const seq2 = await send(session, [...acceptAll(after1.s), { type: "finish", subagent: true }]);
+  let finishActions = [...acceptAll(after1.s), { type: "finish", subagent: true }];
+  if (buildPlan) {
+    // Walk the whole tree, build plan round included, before pressing Finish.
+    let cur = after1;
+    let sends = 1;
+    while (acceptAll(cur.s).length && sends < 10) {
+      const seq = await send(session, acceptAll(cur.s));
+      cur = await handled(seq, cur.l, `send ${++sends} handled`);
+    }
+    check("the tree was walked before Finish", acceptAll(cur.s).length === 0, `${sends} sends, ${cur.s.questions.length} questions`);
+    finishActions = [{ type: "finish", subagent: true }];
+  }
+
+  const seq2 = await send(session, finishActions);
   const done = await until("Finish", () => {
     const s = readJson(statePath);
     return s?.finished?.doc && s.agent?.handled >= seq2 ? s : null;
@@ -114,6 +132,14 @@ try {
   check("the design doc links the ADRs", durable.length === 0 || /docs\/adr\/\d{4}-|\(\.\.?\/?adr\/\d{4}-|adr\/\d{4}-/.test(doc));
   const terms = done.terms?.length ?? 0;
   check("GLOSSARY.md exists when terms settled", terms === 0 || fs.existsSync(path.join(project, "GLOSSARY.md")), `${terms} terms`);
+
+  if (buildPlan) {
+    const r = parseBuildPlan(doc);
+    check("the design doc's Build plan passes check-build-plan", r.ok, r.ok ? `${r.seams.length} seams, ${r.tickets.length} tickets` : r.errors.join("; "));
+    const cited = /seams in (q\d+), breakdown in (q\d+)/.exec(doc);
+    const answered = (qid) => done.questions.find((q) => q.id === qid)?.status === "answered";
+    check("the Build plan cites seams and breakdown questions answered on the page", cited && answered(cited[1]) && answered(cited[2]), cited ? `${cited[1]}, ${cited[2]}` : "no citation line");
+  }
 
   await sleep(10_000);
   check("server stopped after Finish", !alive(readJson(path.join(session, "server.json")).pid));

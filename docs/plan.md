@@ -70,8 +70,10 @@ brigadev/
    exported as ADRs by `skills/grill-ui-docs/scripts/export-adrs.mjs`. Skills are exposed to every
    project through the global OpenCode config. Smoke run in the sandbox: 14/14
    (`scripts/smoke/grill-ui-docs.mjs`).
-2. **Final grill round**: seams and ticket breakdown as page questions, recorded in the design
-   doc under "Build plan".
+2. **Done.** **Final grill round**: seams and ticket breakdown as page questions, recorded in the
+   design doc under "Build plan" and validated by `skills/grill-ui-docs/scripts/check-build-plan.mjs`.
+   `/ship` passes `Build plan: required`; standalone grills ask first. Smoke run with
+   `--build-plan` in the sandbox: 17/17.
 3. **`/ship` orchestrator**: calls the skill tool with Matt's hidden step skills by ID (proven
    in spike B); phase file `.scratch/<slug>/ship.json` for `/ship resume`; tests and
    typechecks must pass; `code-review` runs top-level (OpenCode allows one subagent level); at
