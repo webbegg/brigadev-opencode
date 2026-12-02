@@ -5,6 +5,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { parseBuildPlan } from "../skills/grill-ui-docs/scripts/check-build-plan.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OWN = path.join(ROOT, "skills");
@@ -42,6 +43,15 @@ test("the grill-with-ui symlink resolves to the pinned submodule's skill", () =>
   assert.ok(fs.lstatSync(link).isSymbolicLink());
   assert.equal(fs.realpathSync(link), fs.realpathSync(path.join(ROOT, "vendor/grill-with-ui")));
   assert.equal(frontmatter(path.join(link, "SKILL.md")).fields.name, "grill-with-ui");
+});
+
+test("BUILD-PLAN.md's example plan passes check-build-plan, so the documented format matches the parser", () => {
+  const doc = fs.readFileSync(path.join(OWN, "grill-ui-docs/BUILD-PLAN.md"), "utf8");
+  const example = /```markdown\n([\s\S]*?)\n```/.exec(doc);
+  assert.ok(example, "BUILD-PLAN.md has no ```markdown example");
+  const r = parseBuildPlan(example[1]);
+  assert.deepEqual(r.errors, []);
+  assert.ok(r.tickets.length > 1 && r.tickets.some((t) => t.blockedBy.length > 1), "the example should show multiple blockers");
 });
 
 for (const name of ownSkills) {
@@ -96,8 +106,20 @@ for (const name of ownSkills) {
       }
     });
 
+    const markdown = fs.readdirSync(dir).filter((n) => n.endsWith(".md"));
+
     test("its prose has no em-dashes", () => {
-      assert.doesNotMatch(fs.readFileSync(file, "utf8"), /—/);
+      for (const n of markdown) assert.doesNotMatch(fs.readFileSync(path.join(dir, n), "utf8"), /—/, n);
+    });
+
+    test("every relative link in its markdown resolves", () => {
+      for (const n of markdown) {
+        const text = fs.readFileSync(path.join(dir, n), "utf8");
+        for (const m of text.matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {
+          if (/^[a-z]+:/i.test(m[1])) continue;
+          assert.ok(fs.existsSync(path.join(dir, m[1])), `${n} links to ${m[1]}, which does not exist`);
+        }
+      }
     });
   });
 }

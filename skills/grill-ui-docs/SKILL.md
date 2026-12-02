@@ -1,6 +1,6 @@
 ---
 name: grill-ui-docs
-description: Grill an idea on the grill-with-ui browser page while keeping GLOSSARY.md and ADRs up to date. Start with a topic, or "resume".
+description: Grill an idea on the grill-with-ui browser page, keeping GLOSSARY.md and ADRs up to date and ending with an approved build plan. Start with a topic, or "resume".
 disable-model-invocation: true
 ---
 
@@ -61,22 +61,45 @@ is the event source. Keep **exactly one** armed waiter per grill.
   three gates (grill-with-ui's durable gates are the same). An answer can still be reopened
   until Finish, so write no ADR mid-grill.
 
+## The build plan round
+
+The grill's last round when the topic is headed for a build: the human approves the test
+seams and the ticket breakdown on the page. Drafting rules, page layout and the doc format are
+in [BUILD-PLAN.md](BUILD-PLAN.md); read it when this round starts.
+
+- **When**: the design frontier is empty (every question answered or deferred, none open or
+  reopened). If the invocation says `Build plan: required`, start the round. Otherwise first
+  ask one `skim` question, "Plan the build now?", with A (plan it) recommended when the topic is
+  code to be built and B (design only); on B, set `note` to say Finish is next.
+- **Seams first**, alone in their round. Then the **breakdown**, in the next round, with `deps`
+  on the seams question.
+- **Thread edits** to an open breakdown ("merge 3 and 4", "2 does not block 3"): reply, and
+  rewrite that question's body in place with `updated: true`. An answer of B or C: post a
+  revised breakdown as a new question in the next round, with `deps` on the old one.
+- **Approved** when the newest breakdown question is answered A. Then set `note` to say every
+  branch is settled and Finish is next.
+
 ## Finish
 
 Run grill-with-ui's Finish, adding these steps after writing the design doc (its step 1) and
 before patching `finished` (its step 2):
 
-1. **Export the ADRs**: `node $SKILL/scripts/export-adrs.mjs --session <session>`. Add
+1. **Record the build plan** when a breakdown was approved: add the `## Build plan` section to
+   the design doc in the format in [BUILD-PLAN.md](BUILD-PLAN.md), then run
+   `node $SKILL/scripts/check-build-plan.mjs <design doc>` and fix the section until it prints
+   `"ok":true`.
+2. **Export the ADRs**: `node $SKILL/scripts/export-adrs.mjs --session <session>`. Add
    `--adr-dir <path>` when the topic lives in a context with its own `docs/adr/`. It prints one
    JSON line: `created`, `updated`, `skipped`, `needsWhy`. Running it twice updates the same files.
-2. **Fill every `needsWhy` ADR.** Those are decisions where the user chose against the
+3. **Fill every `needsWhy` ADR.** Those are decisions where the user chose against the
    recommendation; replace the `<!-- why: ... -->` comment with their reason, taken from that
    question's thread or free-text answer. When neither records a reason, write that the user
    chose it over the recommendation without recording why.
-3. **Hold each created ADR to domain-modeling's bar** and delete any that fails it.
-4. **Link them.** In the design doc's Locked decisions, link each decision to its ADR file, and
+4. **Hold each created ADR to domain-modeling's bar** and delete any that fails it.
+5. **Link them.** In the design doc's Locked decisions, link each decision to its ADR file, and
    make its Terms section agree with `GLOSSARY.md`.
 
 Done when every durable, answered question has an ADR with a real why or a stated absence of
-one, `GLOSSARY.md` holds every settled domain term, and the design doc links both. The final
-terminal line names the design doc, the ADRs and the glossary changes.
+one, `GLOSSARY.md` holds every settled domain term, the design doc links both, and, when a
+breakdown was approved, `check-build-plan.mjs` passes on the doc. The final terminal line names
+the design doc, the ADRs, the glossary changes and the number of planned tickets.
