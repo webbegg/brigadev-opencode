@@ -62,14 +62,16 @@ brigadev/
 
 ## Phases
 
-0. **Set up and run three experiments** (see [spikes.md](spikes.md)): waking the agent from a
-   background `wait`, loading Matt's hidden step skills from a command, symlinked skill
-   discovery. Plus the sandbox project.
-1. **`grill-ui-docs`**: grill-with-ui + domain-modeling. OpenCode listener, glossary updated as
+0. **Done.** Set up, sandbox project, and three experiments, all passing (see
+   [spikes.md](spikes.md)): a background `wait` wakes an idle session, hidden step skills load
+   by ID even from inside another skill, and symlinked skill folders are discovered.
+1. **`grill-ui-docs`**: grill-with-ui + domain-modeling. OpenCode listener (re-armed background
+   `wait`, long timeout), glossary updated as
    each term settles, durable decisions exported as ADRs by `scripts/export-adrs.mjs`.
 2. **Final grill round**: seams and ticket breakdown as page questions, recorded in the design
    doc under "Build plan".
-3. **`/ship` orchestrator**: phase file `.scratch/<slug>/ship.json` for `/ship resume`; tests and
+3. **`/ship` orchestrator**: calls the skill tool with Matt's hidden step skills by ID (proven
+   in spike B); phase file `.scratch/<slug>/ship.json` for `/ship resume`; tests and
    typechecks must pass; `code-review` runs top-level (OpenCode allows one subagent level); at
    most 2 fix attempts per ticket, then `ready-for-human`; `git push` and force operations denied.
 4. **`ask-brigadev` router and README.**
