@@ -26,7 +26,8 @@ fix the cause rather than working around the state.
      current branch, the **base**.
 2. **Branch.** Pick a slug (kebab-case, at most four words) and run
    `git switch -c ship/<slug>`. Every artifact of the run lands on this **integration branch**;
-   the base is never touched.
+   the base is never touched. Ticket branches are `ship/<slug>-tNN`, never `ship/<slug>/...`:
+   git cannot create a branch under a name that is already a branch.
 3. **Record the run**, by argument:
    - `<idea>`: `$STATE init --topic "<idea>" --base <base> --branch ship/<slug>`, then Grill.
    - `--from <design doc>`: `$STATE init --topic "<topic>" --doc <path> --base <base> --branch ship/<slug>`,
@@ -73,13 +74,13 @@ branch. Run it in OpenCode like this, which replaces its steps 3 to 6 and 9:
 
 1. `$STATE advance --to build`. Its `frontier.ready` lists the tickets to start.
 2. **Start each ready ticket**:
-   - `git worktree add ../<repo>.worktrees/<slug>/tNN -b ship/<slug>/tNN ship/<slug>`
+   - `git worktree add ../<repo>.worktrees/<slug>/tNN -b ship/<slug>-tNN ship/<slug>`
      (reuse the worktree and branch when they already exist, as on resume);
    - `$STATE ticket --n N --status in-progress`;
    - launch the `ship-implementer` subagent with the [implementer prompt](#implementer-prompt).
    Start every ready ticket at once; each subagent runs in the background with a fresh context.
 3. **When an implementer reports**, one at a time, in the main worktree on `ship/<slug>`:
-   - `DONE`: `git merge --no-ff ship/<slug>/tNN -m "Merge ticket NN: <title>"`, then run the full
+   - `DONE`: `git merge --no-ff ship/<slug>-tNN -m "Merge ticket NN: <title>"`, then run the full
      test command. Green: `$STATE ticket --n N --status done`, set the issue file's `Status:` to
      `done`, and commit it. A conflict: `git merge --abort`. Red: `git revert -m 1 --no-edit HEAD`.
      Either way it counts as a failure, below.
@@ -95,7 +96,7 @@ branch. Run it in OpenCode like this, which replaces its steps 3 to 6 and 9:
 Pass pointers, not pasted content:
 
 > Build ticket NN of the ship run `<slug>`. Work only in the git worktree `<worktree>` (branch
-> `ship/<slug>/tNN`, based on the integration branch `ship/<slug>`): give it as the working
+> `ship/<slug>-tNN`, based on the integration branch `ship/<slug>`): give it as the working
 > directory of every shell command, and edit files under it by absolute path.
 > Ticket: `<abs issue file>`. Spec: `<abs spec.md>`. Design doc: `<abs design doc>` (its Build
 > plan names the seams). Glossary and ADRs: `<root>/GLOSSARY.md`, `<root>/docs/adr/`.
@@ -118,7 +119,7 @@ Call the skill tool with "code-review": the fixed point is the base, the spec is
 implementer cannot launch subagents.
 
 Send every hard finding, and each judgement call you agree with, to **one** fresh
-`ship-implementer` in a new worktree on `ship/<slug>/review-fixes`, with the findings quoted and
+`ship-implementer` in a new worktree on `ship/<slug>-review-fixes`, with the findings quoted and
 the same pointers as a ticket. Merge and test it like a ticket. If it fails twice, keep the
 findings for the brief. Then `$STATE advance --to brief`.
 
