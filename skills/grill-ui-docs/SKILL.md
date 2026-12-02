@@ -41,7 +41,8 @@ is the event source. Keep **exactly one** armed waiter per grill.
   the armed waiter keeps running, so leave it armed. Launch draw subagents with the `general`
   agent; OpenCode starts every subagent with a fresh context window.
 - **Stop listening** at the end of Finish: kill the server's `pid` from `<session>/server.json`
-  and the waiter's `pid` from `<session>/listener.json`.
+  and leave the waiter unarmed. A page Finish arrives as a send, so its waiter has already
+  exited; only a Finish typed in the terminal leaves one to kill (`pid` in `<session>/listener.json`).
 
 ## The domain model during the grill
 
