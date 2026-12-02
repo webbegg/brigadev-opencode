@@ -83,7 +83,12 @@ brigadev/
    in spike B); phase file `.scratch/<slug>/ship.json` for `/ship resume`; tests and
    typechecks must pass; `code-review` runs top-level (OpenCode allows one subagent level); at
    most 2 fix attempts per ticket, then `ready-for-human`; `git push` and force operations denied.
-4. **Model profiles.** Choose which model does which kind of work with a named profile, set in a
+4. **Done.** Model profiles are `profiles.json` plus `scripts/profile.mjs`, which writes the
+   agent templates into `~/.config/opencode/agents/` with each role's model. Profiles use this
+   machine's `claude-agent/opus|sonnet|haiku` aliases. Verified live: `/ship`-style commands
+   run as `brigadev-planner` on Opus, and its `brigadev-light` subagent ran on Haiku. Still open:
+   per-ticket implement models (a light ticket on Haiku).
+   Original request: choose which model does which kind of work with a named profile, set in a
    brigadev config instead of in each skill. Example, `balanced`:
 
    | Role | Work | Model |

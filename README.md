@@ -25,8 +25,9 @@ Only you can start these (type `@<id>` in OpenCode):
   `ship/<slug>` branch, with no questions, ending in a brief. `/ship <idea>`,
   `/ship --from <design doc>` or `/ship resume`.
 
-`agents/ship-implementer.md` is the subagent ship builds each ticket with: no questions, no
-subagents, no `git push`, `reset --hard` or `clean`.
+`/grill <topic>` runs grill-ui-docs as the plan role. The agents in `agents/` cannot `git push`,
+`reset --hard` or `clean`; the subagents among them also cannot ask questions or launch
+subagents, and `ship-reviewer` cannot edit files.
 
 ## Install
 
@@ -47,16 +48,34 @@ git clone --recurse-submodules <brigadev repo> ~/projects/_proto/brigadev
 }
 ```
 
-Then link the agent and the command into OpenCode's global folders:
+Then link the commands and install the agents with a model profile:
 
 ```sh
-mkdir -p ~/.config/opencode/agents ~/.config/opencode/commands
-ln -sfn ~/projects/_proto/brigadev/agents/ship-implementer.md ~/.config/opencode/agents/
+mkdir -p ~/.config/opencode/commands
 ln -sfn ~/projects/_proto/brigadev/commands/ship.md ~/.config/opencode/commands/
+ln -sfn ~/projects/_proto/brigadev/commands/grill.md ~/.config/opencode/commands/
+node ~/projects/_proto/brigadev/scripts/profile.mjs use balanced
 ```
 
-Every project then sees Matt's skills, grill-with-ui, brigadev's skills, the agent and `/ship`.
-Node 20 or newer is required by grill-with-ui.
+Every project then sees Matt's skills, grill-with-ui, brigadev's skills, the agents, `/grill`
+and `/ship`. Node 20 or newer is required by grill-with-ui.
+
+## Model profiles
+
+Each kind of work runs as its own agent, and a profile picks each agent's model
+(`profiles.json`):
+
+| Profile | plan (`brigadev-planner`) | review (`ship-reviewer`) | implement (`ship-implementer`) | light (`brigadev-light`) |
+| --- | --- | --- | --- | --- |
+| `balanced` (default) | opus | opus | sonnet | haiku |
+| `max` | opus | opus | opus | opus |
+| `cheap` | sonnet | sonnet | sonnet | haiku |
+
+`node scripts/profile.mjs use <profile>` switches (it checks the models exist first), `show`
+prints what is installed, `list` prints every profile. The templates in `agents/` carry no
+model; `use` writes copies with the model set into `~/.config/opencode/agents/`, so re-run it
+after editing an agent template. `/grill` and `/ship` run their session as `brigadev-planner`,
+and that agent stays selected in the session afterwards.
 
 ## Updating upstreams
 

@@ -16,6 +16,11 @@ source of truth for where the run is: change it through `$STATE` at every step n
 so `resume` lands in the right place. When `$STATE` refuses a change, the run is out of order:
 fix the cause rather than working around the state.
 
+**Who does what.** Each kind of work has its own agent, and the installed model profile sets
+each agent's model (`scripts/profile.mjs` in brigadev). You are the plan role: grill, spec,
+orchestration. Delegate the rest by agent: `ship-implementer` builds and fixes,
+`ship-reviewer` reviews, and `brigadev-light` explores and does the mechanical work.
+
 ## Start
 
 1. **Preconditions.** Stop and tell the user when one fails:
@@ -62,6 +67,8 @@ Call the skill tool with "to-tickets", with these overrides:
   quiz, and publish exactly those tickets (same numbers, titles, blockers and acceptance
   criteria) with its local template, one file each at `.scratch/<slug>/issues/NN-<title-slug>.md`,
   `NN` the ticket number padded to two digits, each pointing at `spec.md`.
+- Publishing is copying, not deciding: hand it to one `brigadev-light` subagent with the design
+  doc, `spec.md` and the template as pointers, and wait for its report.
 
 Then `$STATE import-tickets` (it refuses when a file is missing), and commit `.scratch/<slug>/`
 ("Spec and tickets for <slug>").
@@ -120,7 +127,7 @@ Pass pointers, not pasted content:
 
 Call the skill tool with "code-review": the fixed point is the base, the spec is
 `.scratch/<slug>/spec.md`. It runs here because its two reviewers are subagents, and an
-implementer cannot launch subagents.
+implementer cannot launch subagents. Launch both reviewers with the `ship-reviewer` agent.
 
 Send every hard finding, and each judgement call you agree with, to **one** fresh
 `ship-implementer` in a new worktree on `ship/<slug>-review-fixes`, with the findings quoted and

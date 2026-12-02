@@ -38,8 +38,9 @@ is the event source. Keep **exactly one** armed waiter per grill.
   without `--open` and arm again. Otherwise tell the user the listener is inactive and their
   sends will queue until resume.
 - A Visualize draw subagent's completion, or terminal input, is handled as grill-with-ui says;
-  the armed waiter keeps running, so leave it armed. Launch draw subagents with the `general`
-  agent; OpenCode starts every subagent with a fresh context window.
+  the armed waiter keeps running, so leave it armed. Launch draw subagents, and the subagents
+  grilling sends to find facts, with the `brigadev-light` agent; OpenCode starts every subagent
+  with a fresh context window.
 - **Stop listening** at the end of Finish: kill the server's `pid` from `<session>/server.json`
   and leave the waiter unarmed. A page Finish arrives as a send, so its waiter has already
   exited; only a Finish typed in the terminal leaves one to kill (`pid` in `<session>/listener.json`).
