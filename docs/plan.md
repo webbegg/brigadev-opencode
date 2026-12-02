@@ -116,7 +116,15 @@ brigadev/
 5. **Done.** **`ask-brigadev` router and README**: the router is tested to name only real
    commands and skills and to mention every brigadev command, skill and profile. The README
    has a quick start, the commands, testing and the profiles.
-6. Later: scheduled or event-triggered runs with OpenCode automations (software-factory direction).
+6. **Done.** **Packaged as an OpenCode plugin** (`plugin/`): registers the skills, agents and
+   commands from the repo's files; profiles are plugin options. grill-with-ui is vendored as
+   plain files because git installs skip submodules. Verified by installing with
+   `opencode plugin add git+file://<repo>#main` on this machine (old global setup removed):
+   53 skills, 4 agents with models and denies, both commands; `/ship resume` ran as
+   `brigadev-planner` on Opus from the installed copy; a grill smoke run through the plugin
+   passed 14/14 using the installed `vendor/grill-with-ui/server.mjs`. Not yet pushed to
+   `github:webbegg/brigadev-opencode` (needs write access; the repo is public).
+7. Later: scheduled or event-triggered runs with OpenCode automations (software-factory direction).
 
 ## Planned tests
 
