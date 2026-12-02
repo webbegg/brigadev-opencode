@@ -88,6 +88,10 @@ branch. Run it in OpenCode like this, which replaces its steps 3 to 6 and 9:
      the ticket is back to `todo`, launch a fresh implementer in the same worktree with the
      note. If it is `ready-for-human`, set its issue file's `Status:` to `ready-for-human` with
      the notes under `## Comments`, and commit.
+   - **No reply line** (the subagent ended in error, such as a provider or network failure):
+     when its branch has no commits beyond `ship/<slug>`, relaunch it once in the same worktree
+     without recording a failure; the ticket stays `in-progress`. A second error in a row, or an
+     error after it committed work, is a failure as above, with the error as the note.
    - Then start every ticket newly in `frontier.ready`.
 4. Repeat until `frontier.complete`, then `$STATE advance --to review`.
 
