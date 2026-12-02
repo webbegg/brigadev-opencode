@@ -1,0 +1,14 @@
+{
+  "default": "balanced",
+  "roles": {
+    "plan": ["brigadev-planner"],
+    "review": ["ship-reviewer"],
+    "implement": ["ship-implementer"],
+    "light": ["brigadev-light"]
+  },
+  "profiles": {
+    "balanced": { "plan": "claude-agent/opus", "review": "claude-agent/opus", "implement": "claude-agent/sonnet", "light": "claude-agent/haiku" },
+    "max": { "plan": "claude-agent/opus", "review": "claude-agent/opus", "implement": "claude-agent/opus", "light": "claude-agent/opus" },
+    "cheap": { "plan": "claude-agent/sonnet", "review": "claude-agent/sonnet", "implement": "claude-agent/sonnet", "light": "claude-agent/haiku" }
+  }
+}

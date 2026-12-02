@@ -67,16 +67,19 @@ describe("agents", () => {
     const rules = [...text.matchAll(/- action: (\S+)\n\s+resource: "([^"]*)"\n\s+effect: (\S+)/g)].map((m) => ({ action: m[1], resource: m[2], effect: m[3] }));
     const denies = (action, resource) => rules.some((r) => r.action === action && r.resource === resource && r.effect === "deny");
 
-    test(`${n} is a described subagent that keeps the base coding prompt`, () => {
-      assert.equal(fields?.mode, "subagent");
+    test(`${n} is described, has no model of its own, and keeps the base coding prompt`, () => {
+      assert.ok(["subagent", "primary"].includes(fields?.mode), `mode ${fields?.mode}`);
       assert.ok(fields?.description);
+      assert.ok(!("model" in fields), "models come from profiles.json via scripts/profile.mjs, not the template");
       assert.equal(body.trim(), "", "a non-empty body replaces OpenCode's base prompt");
     });
 
-    test(`${n} cannot ask questions, launch subagents, push or destroy work`, () => {
-      assert.ok(denies("question", "*"), "question must be denied: an unattended run cannot wait for answers");
-      assert.ok(denies("subagent", "*"));
+    test(`${n} cannot push or destroy work, and a subagent cannot ask or delegate`, () => {
       for (const r of ["git push*", "git reset --hard*", "git clean*"]) assert.ok(denies("shell", r), `shell ${r} must be denied`);
+      if (fields?.mode === "subagent") {
+        assert.ok(denies("question", "*"), "question must be denied: an unattended run cannot wait for answers");
+        assert.ok(denies("subagent", "*"));
+      }
       assert.ok(!rules.some((r) => r.effect === "allow"), "allow rules here would re-open what the denies close");
     });
   }
@@ -90,6 +93,7 @@ test("every command loads a skill brigadev provides", () => {
     assert.ok(ids.length, `${n} loads no skill`);
     for (const id of ids) assert.ok(installed.has(id), `${n} loads "${id}", which is not installed`);
     assert.match(body, /\$ARGUMENTS/, `${n} drops the user's arguments`);
+    assert.equal(fields.agent, "brigadev-planner", `${n} should run as the plan role's agent`);
   }
 });
 
