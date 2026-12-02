@@ -35,17 +35,23 @@ function frontmatter(file) {
 const installed = new Set([
   ...fs.readdirSync(MATT).filter((n) => fs.existsSync(path.join(MATT, n, "SKILL.md"))),
   ...fs.readdirSync(OWN).filter((n) => fs.existsSync(path.join(OWN, n, "SKILL.md"))),
+  "grill-with-ui",
 ]);
 
 test("brigadev has at least one skill of its own", () => {
   assert.ok(ownSkills.length > 0);
 });
 
-test("the grill-with-ui symlink resolves to the pinned submodule's skill", () => {
-  const link = path.join(OWN, "grill-with-ui");
-  assert.ok(fs.lstatSync(link).isSymbolicLink());
-  assert.equal(fs.realpathSync(link), fs.realpathSync(path.join(ROOT, "vendor/grill-with-ui")));
-  assert.equal(frontmatter(path.join(link, "SKILL.md")).fields.name, "grill-with-ui");
+test("vendored grill-with-ui is complete and pinned to a commit", () => {
+  const dir = path.join(ROOT, "vendor/grill-with-ui");
+  for (const f of ["SKILL.md", "server.mjs", "page.html", "visual-brief.md", "README.md", "LICENSE"]) {
+    assert.ok(fs.existsSync(path.join(dir, f)), `vendor/grill-with-ui/${f} is missing; re-run scripts/update-grill-with-ui.sh`);
+  }
+  assert.equal(frontmatter(path.join(dir, "SKILL.md")).fields.name, "grill-with-ui");
+  const [repo, commit] = fs.readFileSync(path.join(dir, "VERSION"), "utf8").trim().split("\n");
+  assert.match(repo, /grill-with-ui/);
+  assert.match(commit, /^[0-9a-f]{40}$/);
+  assert.ok(!fs.existsSync(path.join(ROOT, ".gitmodules")) || !fs.readFileSync(path.join(ROOT, ".gitmodules"), "utf8").includes("grill-with-ui"), "grill-with-ui must not be a submodule");
 });
 
 test("BUILD-PLAN.md's example plan passes check-build-plan, so the documented format matches the parser", () => {
