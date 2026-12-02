@@ -88,6 +88,11 @@ brigadev/
    machine's `claude-agent/opus|sonnet|haiku` aliases. Verified live: `/ship`-style commands
    run as `brigadev-planner` on Opus, and its `brigadev-light` subagent ran on Haiku. Still open:
    per-ticket implement models (a light ticket on Haiku).
+   Full `/ship --from` smoke under `balanced`: 12/12 in 3 minutes, tests 6 → 21. Session records
+   confirm the routing: orchestrator `brigadev-planner` on Opus, the three implementers and the
+   fix pass on Sonnet, both reviewers on Opus, ticket publishing on Haiku. Unlike the all-Sonnet
+   run, its review left `add(title, null)` throwing a TypeError as a judgement call for the
+   human instead of fixing it.
    Original request: choose which model does which kind of work with a named profile, set in a
    brigadev config instead of in each skill. Example, `balanced`:
 
