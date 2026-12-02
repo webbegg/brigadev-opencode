@@ -97,6 +97,38 @@ test("every command loads a skill brigadev provides", () => {
   }
 });
 
+describe("ask-brigadev, the router", () => {
+  const file = path.join(OWN, "ask-brigadev/SKILL.md");
+  const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  const commands = fs.readdirSync(COMMANDS).filter((n) => n.endsWith(".md")).map((n) => n.slice(0, -3));
+  // Names in backticks: `/ship ...` for commands, `@grill-me` for skills.
+  const slash = new Set([...text.matchAll(/`\/([a-z0-9-]+)/g)].map((m) => m[1]));
+  const at = new Set([...text.matchAll(/`@([a-z0-9-]+)/g)].map((m) => m[1]));
+
+  test("exists", () => assert.ok(text, "skills/ask-brigadev/SKILL.md is missing"));
+
+  test("every /command it names is a brigadev command", () => {
+    for (const c of slash) assert.ok(commands.includes(c), `names /${c}, which is not in commands/`);
+  });
+
+  test("every @skill it names is installed", () => {
+    for (const s of at) assert.ok(installed.has(s), `names @${s}, which is not installed`);
+  });
+
+  test("it routes to every brigadev command and skill, so none is invisible", () => {
+    for (const c of commands) assert.ok(slash.has(c), `never mentions /${c}`);
+    for (const s of ownSkills.filter((n) => n !== "ask-brigadev")) {
+      const viaCommand = commands.some((c) => fs.readFileSync(path.join(COMMANDS, `${c}.md`), "utf8").includes(`"${s}"`));
+      assert.ok(at.has(s) || viaCommand, `never mentions ${s}, directly or through a command`);
+    }
+  });
+
+  test("it names every profile in profiles.json", () => {
+    const profiles = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "profiles.json"), "utf8")).profiles);
+    for (const p of profiles) assert.match(text, new RegExp(`\`${p}\``), `never mentions the ${p} profile`);
+  });
+});
+
 for (const name of ownSkills) {
   describe(`skill ${name}`, () => {
     const dir = path.join(OWN, name);
