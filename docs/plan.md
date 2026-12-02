@@ -74,7 +74,12 @@ brigadev/
    design doc under "Build plan" and validated by `skills/grill-ui-docs/scripts/check-build-plan.mjs`.
    `/ship` passes `Build plan: required`; standalone grills ask first. Smoke run with
    `--build-plan` in the sandbox: 17/17.
-3. **`/ship` orchestrator**: calls the skill tool with Matt's hidden step skills by ID (proven
+3. **Done.** First `/ship --from` smoke run on the sandbox's priorities plan: 12/12
+   (`scripts/smoke/ship.mjs`); 3 tickets, tests 6 → 24, review caught and fixed a real
+   regression. 54 minutes, of which about 50 were a network outage (one implementer's first
+   model call retried for 40 minutes before erroring). Fixes it drove: ticket branches are
+   `ship/<slug>-tNN`, and an erroring subagent with no work is relaunched once uncounted.
+   **`/ship` orchestrator**: calls the skill tool with Matt's hidden step skills by ID (proven
    in spike B); phase file `.scratch/<slug>/ship.json` for `/ship resume`; tests and
    typechecks must pass; `code-review` runs top-level (OpenCode allows one subagent level); at
    most 2 fix attempts per ticket, then `ready-for-human`; `git push` and force operations denied.
