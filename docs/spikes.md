@@ -73,3 +73,5 @@ skill list for the sandbox location included it. The sandbox also lists brigadev
   `node --test test/` treats the folder as a single file and fails.
 - grill-with-ui keys sessions by git root, so the sandbox's grills live under their own key
   and never mix with brigadev's.
+- **The first skill query on a brand-new location returns an empty list**; the next one is
+  complete. Seen when checking the global wiring from a fresh folder.
