@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "OpenCode plugin: grill an idea on a browser page, then spec, ticket, build and review it automatically. Built on Matt Pocock's skills and grill-with-ui.",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": { "node": ">=20" },
   "exports": { ".": "./plugin/index.ts" },

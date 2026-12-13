@@ -113,3 +113,7 @@ selected in the session afterwards.
 - grill-with-ui: `scripts/update-grill-with-ui.sh <commit-or-tag>` (runs upstream's server tests
   first), then `npm test` and commit.
 - Either way, commit and push: installs following `#main` pick it up within a day.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Bundled third-party software keeps its own license, see [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
